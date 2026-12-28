@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+errors=0
+
+for command_name in bash git curl; do
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    echo "Missing required command: $command_name" >&2
+    errors=$((errors + 1))
+  fi
+done
+
+{{ if eq .chezmoi.os "darwin" -}}
+if command -v brew >/dev/null 2>&1; then
+  for command_name in direnv pyenv shellcheck zsh; do
+    if ! command -v "$command_name" >/dev/null 2>&1; then
+      echo "Missing macOS tool: $command_name" >&2
+      errors=$((errors + 1))
+    fi
+  done
+else
+  echo "Missing macOS package manager: brew" >&2
+  errors=$((errors + 1))
+fi
+{{ else if eq .chezmoi.os "linux" -}}
+if command -v apt-get >/dev/null 2>&1; then
+  for command_name in direnv shellcheck; do
+    if ! command -v "$command_name" >/dev/null 2>&1; then
+      echo "Missing Linux tool: $command_name" >&2
+      errors=$((errors + 1))
+    fi
+  done
+fi
+{{ end -}}
+
+if [[ $errors -gt 0 ]]; then
+  echo "Bootstrap verification found $errors issue(s)." >&2
+  exit 1
+fi
+
+echo "Bootstrap verification passed."

@@ -1,0 +1,12 @@
+# General Unix login-shell settings
+if [[ -f "${HOME}/.bashrc" ]]; then
+  source "${HOME}/.bashrc"
+fi
+
+# macOS-specific login-shell settings
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  if [[ -d "${HOME}/.lmstudio/bin" ]]; then
+    export PATH="$PATH:${HOME}/.lmstudio/bin"
+  fi
+fi
+

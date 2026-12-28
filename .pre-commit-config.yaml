@@ -1,0 +1,13 @@
+repos:
+  - repo: local
+    hooks:
+      - id: validate-dotfiles
+        name: validate Bash and Zsh dotfiles
+        entry: scripts/validate-dotfiles.sh
+        language: script
+        pass_filenames: false
+      - id: scan-secrets
+        name: scan for secrets
+        entry: scripts/scan-secrets.sh
+        language: script
+        pass_filenames: false

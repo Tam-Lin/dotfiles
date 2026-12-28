@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "{{ .chezmoi.os }}" in
+  darwin)
+    if ! command -v brew >/dev/null 2>&1; then
+      echo "Installing Homebrew..."
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    fi
+
+    if [[ -x /opt/homebrew/bin/brew ]]; then
+      brew=/opt/homebrew/bin/brew
+    elif [[ -x /usr/local/bin/brew ]]; then
+      brew=/usr/local/bin/brew
+    else
+      brew="$(command -v brew)"
+    fi
+
+    if ! command -v git >/dev/null 2>&1; then
+      "$brew" install git
+    fi
+
+    formulae=(bash zsh direnv pyenv shellcheck curl python wakeonlan wget)
+    casks=(1password 1password-cli bbedit hazel istat-menus iterm2 lm-studio visual-studio-code xscreensaver)
+
+    "$brew" update
+    for formula in "${formulae[@]}"; do
+      if ! "$brew" list --formula "$formula" >/dev/null 2>&1; then
+        "$brew" install "$formula"
+      fi
+    done
+
+    for cask in "${casks[@]}"; do
+      if ! "$brew" list --cask "$cask" >/dev/null 2>&1; then
+        "$brew" install --cask "$cask"
+      fi
+    done
+    ;;
+
+  linux)
+    if [[ -r /proc/version ]] && grep -qi microsoft /proc/version; then
+      echo "WSL detected; installing Linux development tools only."
+    fi
+
+    if command -v apt-get >/dev/null 2>&1; then
+      sudo apt-get update
+      sudo apt-get install -y \
+        bash \
+        build-essential \
+        ca-certificates \
+        curl \
+        direnv \
+        git \
+        shellcheck \
+        unzip
+    else
+      echo "No supported Linux package manager found; install git, bash, curl, direnv, build tools, and ShellCheck manually."
+    fi
+    ;;
+
+  windows)
+    echo "Native Windows bootstrap is not configured. Use WSL for this dotfiles setup."
+    ;;
+
+  *)
+    echo "Unsupported operating system '{{ .chezmoi.os }}'; no packages were installed."
+    ;;
+esac

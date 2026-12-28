@@ -1,0 +1,21 @@
+# General Unix login-shell settings
+export LESS="-erX"
+
+export WORKON_HOME=~/.virtualenvs
+export PROJECT_HOME=~/src
+
+export PYENV_ROOT="$HOME/.pyenv"
+export PATH="$PYENV_ROOT/bin:$PATH"
+
+# macOS-specific login-shell settings
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  export PATH="/opt/homebrew/bin:$PATH"
+
+  if [[ -d "${HOME}/.lmstudio/bin" ]]; then
+    export PATH="$PATH:${HOME}/.lmstudio/bin"
+  fi
+
+  if [[ -S "${HOME}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ]]; then
+    export SSH_AUTH_SOCK="${HOME}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+  fi
+fi
