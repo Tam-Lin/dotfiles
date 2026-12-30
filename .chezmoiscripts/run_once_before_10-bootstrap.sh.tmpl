@@ -21,7 +21,7 @@ case "{{ .chezmoi.os }}" in
     fi
 
     formulae=(bash zsh direnv pyenv shellcheck curl python wakeonlan wget)
-    casks=(1password 1password-cli bbedit hazel istat-menus iterm2 lm-studio visual-studio-code xscreensaver)
+    casks=(1password 1password-cli alfred bbedit hazel istat-menus iterm2 lm-studio visual-studio-code xscreensaver)
 
     "$brew" update
     for formula in "${formulae[@]}"; do
