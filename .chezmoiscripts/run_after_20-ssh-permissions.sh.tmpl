@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "{{ .chezmoi.os }}" in
+  darwin|linux)
+    ssh_dir="${HOME}/.ssh"
+
+    mkdir -p "$ssh_dir"
+    chmod 700 "$ssh_dir"
+
+    authorized_keys="${ssh_dir}/authorized_keys"
+    if [[ ! -e "$authorized_keys" ]]; then
+      : >"$authorized_keys"
+    fi
+    chmod 600 "$authorized_keys"
+
+    ssh_dir_mode="$(stat -c '%a' "$ssh_dir" 2>/dev/null || stat -f '%Lp' "$ssh_dir")"
+    authorized_keys_mode="$(stat -c '%a' "$authorized_keys" 2>/dev/null || stat -f '%Lp' "$authorized_keys")"
+
+    if [[ "$ssh_dir_mode" != "700" ]]; then
+      echo "Failed to set ${ssh_dir} permissions to 700 (found ${ssh_dir_mode})." >&2
+      exit 1
+    fi
+    if [[ "$authorized_keys_mode" != "600" ]]; then
+      echo "Failed to set ${authorized_keys} permissions to 600 (found ${authorized_keys_mode})." >&2
+      exit 1
+    fi
+    ;;
+esac

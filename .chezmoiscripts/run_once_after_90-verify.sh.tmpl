@@ -33,6 +33,33 @@ if command -v apt-get >/dev/null 2>&1; then
 fi
 {{ end -}}
 
+{{ if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
+ssh_dir="${HOME}/.ssh"
+authorized_keys="${ssh_dir}/authorized_keys"
+
+if [[ -d "$ssh_dir" ]]; then
+  ssh_dir_mode="$(stat -c '%a' "$ssh_dir" 2>/dev/null || stat -f '%Lp' "$ssh_dir")"
+  if [[ "$ssh_dir_mode" != "700" ]]; then
+    echo "Incorrect SSH directory permissions: ${ssh_dir} is ${ssh_dir_mode}, expected 700." >&2
+    errors=$((errors + 1))
+  fi
+else
+  echo "Missing SSH directory: ${ssh_dir}" >&2
+  errors=$((errors + 1))
+fi
+
+if [[ -f "$authorized_keys" ]]; then
+  authorized_keys_mode="$(stat -c '%a' "$authorized_keys" 2>/dev/null || stat -f '%Lp' "$authorized_keys")"
+  if [[ "$authorized_keys_mode" != "600" ]]; then
+    echo "Incorrect authorized_keys permissions: ${authorized_keys} is ${authorized_keys_mode}, expected 600." >&2
+    errors=$((errors + 1))
+  fi
+else
+  echo "Missing SSH authorized_keys file: ${authorized_keys}" >&2
+  errors=$((errors + 1))
+fi
+{{ end -}}
+
 if [[ $errors -gt 0 ]]; then
   echo "Bootstrap verification found $errors issue(s)." >&2
   exit 1

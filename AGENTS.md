@@ -46,6 +46,7 @@ The repository has no commits and no remote configured. Do not assume Git histor
 - Keep first-run setup and shell startup behavior separate. Bootstrap scripts or Chezmoi hooks may perform installation, while Bash/Zsh files only configure already-installed tools.
 - Chezmoi bootstrap scripts live in `.chezmoiscripts/`:
   - `run_once_before_10-bootstrap.sh.tmpl` installs macOS tools with Homebrew or Linux tools with apt. It does not install Zsh on Linux.
+  - `run_after_20-ssh-permissions.sh.tmpl` creates `~/.ssh/authorized_keys` if needed and enforces `700` on `~/.ssh` and `600` on `~/.ssh/authorized_keys` on macOS and Linux/WSL.
   - `run_once_after_90-verify.sh.tmpl` verifies required commands and reports missing tools.
 - Bootstrap scripts must remain idempotent and should use `run_once` naming unless the setup must be rechecked on every apply.
 
